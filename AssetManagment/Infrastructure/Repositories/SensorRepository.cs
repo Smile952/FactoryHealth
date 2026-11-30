@@ -21,10 +21,11 @@ public class SensorRepository : ISensorRepository
             .AsNoTracking()
             .ToListAsync();
 
-    public async Task SaveSensorAsync(Sensor sensor)
+    public async Task<Sensor> SaveSensorAsync(Sensor sensor)
     {
         await _context.Sensor.AddAsync(sensor);
         await _context.SaveChangesAsync();
+        return sensor;
     }
 
     public async Task<List<SensorMovement>> GetSensorMovmentsAsync(int sensorId) 
@@ -38,7 +39,7 @@ public class SensorRepository : ISensorRepository
         await _context.SensorMovements.AddAsync(sensorMovement);
         await _context.SaveChangesAsync();
     }
-    
+
     public async Task<Sensor?> GetSensorByNameAsync(string name)
         => await _context.Sensor
             .AsNoTracking()

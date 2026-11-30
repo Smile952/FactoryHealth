@@ -24,9 +24,8 @@ public class MachineToolService : IMachineToolService
                 throw new Exception($"Machine tool {dto.Name} already exists");
             }
             MachineTool machineTool = new MachineTool(){Name = dto.Name, MachineToolTypeId=dto.MachineToolTypeId};
-            await _repository.SaveMachineTool(machineTool);
-            var result = await _repository.GetMachineToolByNameAsync(dto.Name);
-            return result.Id;
+            var newMachineTool = await _repository.SaveMachineTool(machineTool);
+            return newMachineTool.Id;
         }
         catch(Exception ex)
         {

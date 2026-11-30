@@ -17,8 +17,7 @@ public class SensorService(ISensorRepository _repository, IMachineToolRepository
         }
 
         Sensor sensor = new Sensor(){Name = dto.Name, MeasureTypeId = dto.MeasureTypeId};
-        await _repository.SaveSensorAsync(sensor);
-        var newSensor = await _repository.GetSensorByNameAsync(dto.Name);
+        var newSensor = await _repository.SaveSensorAsync(sensor);
         return newSensor.Id;
     }
 

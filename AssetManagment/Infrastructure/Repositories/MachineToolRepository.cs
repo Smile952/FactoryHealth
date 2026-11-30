@@ -26,10 +26,11 @@ public class MachineToolRepository : IMachineToolRepository
             .AsNoTracking()
             .ToListAsync();
 
-    public async Task SaveMachineTool(MachineTool machineTool)
+    public async Task<MachineTool> SaveMachineTool(MachineTool machineTool)
     {
         await _context.MachineTool.AddAsync(machineTool);
         await _context.SaveChangesAsync();
+        return machineTool;
     }
         
 }

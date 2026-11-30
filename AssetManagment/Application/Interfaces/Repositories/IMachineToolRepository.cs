@@ -6,7 +6,7 @@ public interface IMachineToolRepository
 {
     Task<MachineTool?> GetMachineToolAsync(int? id);
     Task<List<MachineTool>> GetMachineToolsAsync();
-    Task SaveMachineTool(MachineTool machineTool);
+    Task<MachineTool> SaveMachineTool(MachineTool machineTool);
     Task<MachineTool?> GetMachineToolByNameAsync(string name);
     
 }
