@@ -7,8 +7,11 @@ namespace Application.Extensions;
 public static class SensorExtensions
 {
     public static SensorResponse ToResponseDto(this Sensor sensor) 
-        => new(sensor.Id, sensor.Name, sensor.MeasureTypeId, sensor.Activity);
+        => new(sensor.Id, sensor.Name, sensor.MeasureUnitId, sensor.Activity);
     
     public static SensorMovement ToModel(this CreateSensorMovement src)
-    => new SensorMovement(){ SensorId=src.SensorId, FromMachineToolId = src.FromMachineToolId, ToMachineToolId = src.ToMachineToolId, MoveDateTime = src.MoveDateTime.ToUniversalTime()};
+    => new SensorMovement(){ SensorId=src.SensorId, FromEquipmentId = src.FromEquipmentId, ToEquipmentId = src.ToEquipmentId, MoveDateTime = src.MoveDateTime.ToUniversalTime()};
+
+    public static Sensor ToModel(this CreateSensor sensor)
+        => new Sensor(){Name = sensor.Name, MeasureUnitId = sensor.MeasureUnitId};
 }

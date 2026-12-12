@@ -14,10 +14,12 @@ builder.Services.AddControllers();
 builder.Services.AddDbContext<AssetManagmentContext>(cnt => cnt.UseNpgsql(connectionString));
 
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
-builder.Services.AddScoped<IMachineToolRepository, MachineToolRepository>();
+builder.Services.AddScoped<IEquipmentRepository, EquipmentRepository>();
 builder.Services.AddScoped<ISensorRepository, SensorRepository>();
-builder.Services.AddScoped<IMachineToolService, MachineToolService>();
+builder.Services.AddScoped<IEquipmentService, EquipmentService>();
 builder.Services.AddScoped<ISensorService, SensorService>();
+builder.Services.AddScoped<ICharacteristicRepository, CharacteristicRepository>();
+builder.Services.AddScoped<ICharacteristicService, CharacteristicService>();
 
 builder.Services.AddOpenApi();
 

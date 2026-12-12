@@ -53,12 +53,12 @@ public class SensorController : Controller
             return Problem(statusCode: StatusCodes.Status500InternalServerError, title: ex.Message);
         }
     }
-    [HttpGet("EquipSensor")]
-    public async Task<IActionResult> EquipSensorToMachineTool(CreateSensorMovement request)
+    [HttpPatch("EquipSensor")]
+    public async Task<IActionResult> EquipSensorToEquipment(CreateSensorMovement request)
     {
         try
         {
-            await _sensorService.EquipSensorToMachienToolAsync(request);
+            await _sensorService.EquipSensorToEquipmentAsync(request);
             return Ok();
         }
         catch(Exception ex)
@@ -67,12 +67,12 @@ public class SensorController : Controller
         }
     }
 
-    [HttpGet("UnequipSensor")]
-    public async Task<IActionResult> UnequipSensorToMachineTool(CreateSensorMovement request)
+    [HttpPatch("UnequipSensor")]
+    public async Task<IActionResult> UnequipSensorToEquipment(CreateSensorMovement request)
     {
         try
         {
-            await _sensorService.UnequipSensorFromMachineToolAsync(request);
+            await _sensorService.UnequipSensorFromEquipmentAsync(request);
             return Ok();
         }
         catch(Exception ex)
@@ -81,7 +81,7 @@ public class SensorController : Controller
         }
     }
 
-    [HttpGet("MoveSensor")]
+    [HttpPatch("MoveSensor")]
     public async Task<IActionResult> MoveSensor(CreateSensorMovement request)
     {
         try

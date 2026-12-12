@@ -6,17 +6,17 @@ using Core.Models;
 
 namespace Application.Services;
 
-public class SensorService(ISensorRepository _repository, IMachineToolRepository _machineToolRepository, IUnitOfWork _unitOfWork) : ISensorService
+public class SensorService(ISensorRepository _repository, IEquipmentRepository _equipmentRepository, IUnitOfWork _unitOfWork) : ISensorService
 {
     public async Task<int> CreateSensorAsync(CreateSensor dto)
     {
-        var availableSensors = await _repository.GetSensorsAsync();
-        if(availableSensors.Select(x => x.Name).Contains(dto.Name))
+        var isSensorExist = await _repository.IsSensorExistAsync(dto.Name);
+        if(isSensorExist)
         {
             throw new Exception("Sensor already exists");
         }
 
-        Sensor sensor = new Sensor(){Name = dto.Name, MeasureTypeId = dto.MeasureTypeId};
+        Sensor sensor = dto.ToModel();
         var newSensor = await _repository.SaveSensorAsync(sensor);
         return newSensor.Id;
     }
@@ -26,28 +26,25 @@ public class SensorService(ISensorRepository _repository, IMachineToolRepository
         var sensors = await _repository.GetSensorsAsync();
         return sensors.Select(x => x.ToResponseDto());
     }
-    public async Task UnequipSensorFromMachineToolAsync(CreateSensorMovement movement)
+    public async Task EquipSensorToEquipmentAsync(CreateSensorMovement movement)
     {
         var sensor = await _repository.GetSensorAsync(movement.SensorId);
-        if(sensor == null) throw new Exception($"Sensor was not found. Id={movement.SensorId}");
+        if(sensor == null) 
+            throw new Exception($"Sensor was not found. Id={movement.SensorId}");
 
-        var machineTool = await _machineToolRepository.GetMachineToolAsync(movement.FromMachineToolId);
-        if(machineTool == null) throw new Exception($"Machinetool was not found. Id={movement.ToMachineToolId}");
+        var equipment = await _equipmentRepository.GetEquipmentAsync(movement.ToEquipmentId);
+        if(equipment == null) 
+            throw new Exception($"Equipment was not found. Id={movement.ToEquipmentId}");
 
-        if(sensor.MachineToolId != movement.FromMachineToolId) throw new Exception($"Sensor {sensor.Name} does not equpted to machinetool {machineTool.Name}");
+        if(sensor.ConnectedEquipmentId != null) 
+            throw new Exception($"Sensor {sensor.Name} already equipted");
 
         await _unitOfWork.BeginTransactionAsync();
         try
         {
             await _repository.AddSensorMovmentAsync(movement.ToModel());
             
-            if(sensor.MachineTool == null)
-            {
-                throw new Exception();
-            }
-            
-            sensor.MachineTool = null;
-            sensor.MachineToolId = null;
+            sensor.ConnectedEquipmentId = equipment.Id;
 
             await _unitOfWork.CommitTrainsactionAsync();
         }
@@ -61,21 +58,21 @@ public class SensorService(ISensorRepository _repository, IMachineToolRepository
             await _unitOfWork.DisposeTransactionAsync();
         }
     }
-    public async Task EquipSensorToMachienToolAsync(CreateSensorMovement movement)
+    public async Task UnequipSensorFromEquipmentAsync(CreateSensorMovement movement)
     {
         var sensor = await _repository.GetSensorAsync(movement.SensorId);
         if(sensor == null) throw new Exception($"Sensor was not found. Id={movement.SensorId}");
 
-        var machineTool = await _machineToolRepository.GetMachineToolAsync(movement.ToMachineToolId);
-        if(machineTool == null) throw new Exception($"Machinetool was not found. Id={movement.ToMachineToolId}");
+        var equipment = await _equipmentRepository.GetEquipmentAsync(movement.FromEquipmentId);
+        if(equipment == null) throw new Exception($"Equipment was not found. Id={movement.FromEquipmentId}");
 
         await _unitOfWork.BeginTransactionAsync();
         try
         {
-            if(sensor.MachineToolId != null) throw new Exception($"Sensor {sensor.Name} already equpted");
+            if(sensor.ConnectedEquipmentId == null) throw new Exception($"Sensor {sensor.Name} already unequipted");
             await _repository.AddSensorMovmentAsync(movement.ToModel());
             
-            sensor.MachineTool = machineTool;
+            sensor.ConnectedEquipment = null;
             await _unitOfWork.CommitTrainsactionAsync();
         }
         catch(Exception ex)
@@ -92,28 +89,28 @@ public class SensorService(ISensorRepository _repository, IMachineToolRepository
     {
         var sensor = await _repository.GetSensorAsync(movement.SensorId);
         if(sensor == null) throw new Exception();
-        if(sensor.MachineToolId != movement.FromMachineToolId) 
-            throw new Exception($"Sensor {sensor.Name} equipted to another machinetool");
+        if(sensor.ConnectedEquipmentId != movement.FromEquipmentId) 
+            throw new Exception($"Sensor {sensor.Name} equipted to another Equipment");
 
-        var fromMachineTool = await _machineToolRepository.GetMachineToolAsync(movement.FromMachineToolId);
-        if(fromMachineTool == null) 
-            throw new Exception($"Machinetool was not found. Id={movement.FromMachineToolId}");
-        if (!fromMachineTool.Sensors!.Contains(sensor)) 
-            throw new Exception($"Sensor {sensor.Name} does not equpted to machinetool {fromMachineTool.Name}");
+        var fromEquipment = await _equipmentRepository.GetEquipmentAsync(movement.FromEquipmentId);
+        if(fromEquipment == null) 
+            throw new Exception($"Equipment was not found. Id={movement.FromEquipmentId}");
+        if (!fromEquipment.Sensors!.Contains(sensor)) 
+            throw new Exception($"Sensor {sensor.Name} does not equpted to Equipment {fromEquipment.Name}");
 
-        var toMachineTool = await _machineToolRepository.GetMachineToolAsync(movement.ToMachineToolId);
-        if(toMachineTool == null) 
-            throw new Exception($"Machinetool was not found. Id={movement.ToMachineToolId}");
-        if(toMachineTool.Sensors!.Contains(sensor)) 
-            throw new Exception($"Machinetool {toMachineTool.Name} already contains sensor {sensor.Name} ");
+        var toEquipment = await _equipmentRepository.GetEquipmentAsync(movement.ToEquipmentId);
+        if(toEquipment == null) 
+            throw new Exception($"Equipment was not found. Id={movement.ToEquipmentId}");
+        if(toEquipment.Sensors!.Contains(sensor)) 
+            throw new Exception($"Equipment {toEquipment.Name} already contains sensor {sensor.Name} ");
     
         await _unitOfWork.BeginTransactionAsync();
         try
         {
             await _repository.AddSensorMovmentAsync(movement.ToModel());
 
-            sensor.MachineTool = toMachineTool;
-            if (!fromMachineTool.Sensors.Remove(sensor))
+            sensor.ConnectedEquipmentId = movement.ToEquipmentId;
+            if (!fromEquipment.Sensors.Remove(sensor))
             {
                 throw new Exception();
             }

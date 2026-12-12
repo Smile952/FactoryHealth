@@ -23,7 +23,7 @@ namespace Infrastructure.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-            modelBuilder.Entity("Core.Models.MachineTool", b =>
+            modelBuilder.Entity("Core.Models.CharacteristicType", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -31,14 +31,41 @@ namespace Infrastructure.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
-                    b.Property<int>("MachineToolTypeId")
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("MeasureUnitId")
                         .HasColumnType("integer");
 
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.ComplexProperty(typeof(Dictionary<string, object>), "Activity", "Core.Models.MachineTool.Activity#Activity", b1 =>
+                    b.HasKey("Id");
+
+                    b.HasIndex("MeasureUnitId");
+
+                    b.ToTable("CharacteristicTypes");
+                });
+
+            modelBuilder.Entity("Core.Models.Equipment", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("EquipmentTypeId")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Name")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.ComplexProperty(typeof(Dictionary<string, object>), "Activity", "Core.Models.Equipment.Activity#Activity", b1 =>
                         {
                             b1.Property<bool>("IsActive")
                                 .HasColumnType("boolean");
@@ -49,12 +76,42 @@ namespace Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("MachineToolTypeId");
+                    b.HasIndex("EquipmentTypeId");
 
-                    b.ToTable("MachineTool");
+                    b.ToTable("Equipment");
                 });
 
-            modelBuilder.Entity("Core.Models.MachineToolType", b =>
+            modelBuilder.Entity("Core.Models.EquipmentCharacteristic", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CharacteristicTypeId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("EquipmentId")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<float>("Value")
+                        .HasColumnType("real");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CharacteristicTypeId");
+
+                    b.HasIndex("EquipmentId", "CharacteristicTypeId")
+                        .IsUnique();
+
+                    b.ToTable("EquipmentCharacteristics");
+                });
+
+            modelBuilder.Entity("Core.Models.EquipmentType", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -72,10 +129,10 @@ namespace Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("MachineToolTypes");
+                    b.ToTable("EquipmentTypes");
                 });
 
-            modelBuilder.Entity("Core.Models.MeasureType", b =>
+            modelBuilder.Entity("Core.Models.MeasureUnit", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -89,7 +146,7 @@ namespace Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("MeasureTypes");
+                    b.ToTable("MeasureUnits");
                 });
 
             modelBuilder.Entity("Core.Models.Sensor", b =>
@@ -100,13 +157,16 @@ namespace Infrastructure.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
-                    b.Property<int?>("MachineToolId")
+                    b.Property<int?>("ConnectedEquipmentId")
+                        .IsConcurrencyToken()
                         .HasColumnType("integer");
 
-                    b.Property<int>("MeasureTypeId")
+                    b.Property<int>("MeasureUnitId")
+                        .IsConcurrencyToken()
                         .HasColumnType("integer");
 
                     b.Property<string>("Name")
+                        .IsConcurrencyToken()
                         .IsRequired()
                         .HasColumnType("text");
 
@@ -121,9 +181,9 @@ namespace Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("MachineToolId");
+                    b.HasIndex("ConnectedEquipmentId");
 
-                    b.HasIndex("MeasureTypeId");
+                    b.HasIndex("MeasureUnitId");
 
                     b.ToTable("Sensor");
                 });
@@ -136,7 +196,10 @@ namespace Infrastructure.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
-                    b.Property<int?>("FromMachineToolId")
+                    b.Property<int?>("FromEquipmentId")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("FromEquipmentToolId")
                         .HasColumnType("integer");
 
                     b.Property<DateTime>("MoveDateTime")
@@ -145,53 +208,86 @@ namespace Infrastructure.Migrations
                     b.Property<int>("SensorId")
                         .HasColumnType("integer");
 
-                    b.Property<int?>("ToMachineToolId")
+                    b.Property<int?>("ToEquipmentId")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("ToEquipmentToolId")
                         .HasColumnType("integer");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("FromMachineToolId");
+                    b.HasIndex("FromEquipmentToolId");
 
                     b.HasIndex("SensorId");
 
-                    b.HasIndex("ToMachineToolId");
+                    b.HasIndex("ToEquipmentToolId");
 
                     b.ToTable("SensorMovements");
                 });
 
-            modelBuilder.Entity("Core.Models.MachineTool", b =>
+            modelBuilder.Entity("Core.Models.CharacteristicType", b =>
                 {
-                    b.HasOne("Core.Models.MachineToolType", "ToolType")
-                        .WithMany("MachineTools")
-                        .HasForeignKey("MachineToolTypeId")
+                    b.HasOne("Core.Models.MeasureUnit", "MeasureUnit")
+                        .WithMany("CharacteristicTypes")
+                        .HasForeignKey("MeasureUnitId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("ToolType");
+                    b.Navigation("MeasureUnit");
+                });
+
+            modelBuilder.Entity("Core.Models.Equipment", b =>
+                {
+                    b.HasOne("Core.Models.EquipmentType", "EquipmentType")
+                        .WithMany("Equipments")
+                        .HasForeignKey("EquipmentTypeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("EquipmentType");
+                });
+
+            modelBuilder.Entity("Core.Models.EquipmentCharacteristic", b =>
+                {
+                    b.HasOne("Core.Models.CharacteristicType", "CharacteristicType")
+                        .WithMany("EquipmentCharacteristics")
+                        .HasForeignKey("CharacteristicTypeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Core.Models.Equipment", "Equipment")
+                        .WithMany("EquipemntChracteristics")
+                        .HasForeignKey("EquipmentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("CharacteristicType");
+
+                    b.Navigation("Equipment");
                 });
 
             modelBuilder.Entity("Core.Models.Sensor", b =>
                 {
-                    b.HasOne("Core.Models.MachineTool", "MachineTool")
+                    b.HasOne("Core.Models.Equipment", "ConnectedEquipment")
                         .WithMany("Sensors")
-                        .HasForeignKey("MachineToolId");
+                        .HasForeignKey("ConnectedEquipmentId");
 
-                    b.HasOne("Core.Models.MeasureType", "MeasureType")
+                    b.HasOne("Core.Models.MeasureUnit", "MeasureUnit")
                         .WithMany("Sensors")
-                        .HasForeignKey("MeasureTypeId")
+                        .HasForeignKey("MeasureUnitId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("MachineTool");
+                    b.Navigation("ConnectedEquipment");
 
-                    b.Navigation("MeasureType");
+                    b.Navigation("MeasureUnit");
                 });
 
             modelBuilder.Entity("Core.Models.SensorMovement", b =>
                 {
-                    b.HasOne("Core.Models.MachineTool", "FromMachineTool")
+                    b.HasOne("Core.Models.Equipment", "FromEquipmentTool")
                         .WithMany()
-                        .HasForeignKey("FromMachineToolId");
+                        .HasForeignKey("FromEquipmentToolId");
 
                     b.HasOne("Core.Models.Sensor", "Sensor")
                         .WithMany("SensorMovements")
@@ -199,29 +295,38 @@ namespace Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("Core.Models.MachineTool", "ToMachineTool")
+                    b.HasOne("Core.Models.Equipment", "ToEquipmentTool")
                         .WithMany()
-                        .HasForeignKey("ToMachineToolId");
+                        .HasForeignKey("ToEquipmentToolId");
 
-                    b.Navigation("FromMachineTool");
+                    b.Navigation("FromEquipmentTool");
 
                     b.Navigation("Sensor");
 
-                    b.Navigation("ToMachineTool");
+                    b.Navigation("ToEquipmentTool");
                 });
 
-            modelBuilder.Entity("Core.Models.MachineTool", b =>
+            modelBuilder.Entity("Core.Models.CharacteristicType", b =>
                 {
+                    b.Navigation("EquipmentCharacteristics");
+                });
+
+            modelBuilder.Entity("Core.Models.Equipment", b =>
+                {
+                    b.Navigation("EquipemntChracteristics");
+
                     b.Navigation("Sensors");
                 });
 
-            modelBuilder.Entity("Core.Models.MachineToolType", b =>
+            modelBuilder.Entity("Core.Models.EquipmentType", b =>
                 {
-                    b.Navigation("MachineTools");
+                    b.Navigation("Equipments");
                 });
 
-            modelBuilder.Entity("Core.Models.MeasureType", b =>
+            modelBuilder.Entity("Core.Models.MeasureUnit", b =>
                 {
+                    b.Navigation("CharacteristicTypes");
+
                     b.Navigation("Sensors");
                 });
 

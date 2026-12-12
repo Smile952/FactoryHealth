@@ -4,10 +4,10 @@ namespace Application.Interfaces.Service;
 
 public interface ISensorService
 {
-    public Task<IEnumerable<SensorResponse>> GetSensorsAsync();
-    public Task<SensorResponse> GetSensorAsync(int id);
-    public Task<int> CreateSensorAsync(CreateSensor dto); 
-    Task EquipSensorToMachienToolAsync(CreateSensorMovement movement);
-    Task UnequipSensorFromMachineToolAsync(CreateSensorMovement movement);
-    public Task MoveSensorAsync(CreateSensorMovement movement);
+    Task<IEnumerable<SensorResponse>> GetSensorsAsync();
+    Task<SensorResponse> GetSensorAsync(int id);
+    Task<int> CreateSensorAsync(CreateSensor dto); 
+    Task EquipSensorToEquipmentAsync(CreateSensorMovement movement);
+    Task UnequipSensorFromEquipmentAsync(CreateSensorMovement movement);
+    Task MoveSensorAsync(CreateSensorMovement movement);
 }

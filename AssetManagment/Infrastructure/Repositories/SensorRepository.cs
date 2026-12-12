@@ -44,4 +44,8 @@ public class SensorRepository : ISensorRepository
         => await _context.Sensor
             .AsNoTracking()
             .FirstOrDefaultAsync(x => x.Name == name);
+
+    public async Task<bool> IsSensorExistAsync(string name)
+        => await _context.Sensor.AnyAsync(x => x.Name == name);
+
 }

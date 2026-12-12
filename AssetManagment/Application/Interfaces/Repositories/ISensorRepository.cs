@@ -10,4 +10,5 @@ public interface ISensorRepository
     public Task<Sensor?> GetSensorByNameAsync(string name);
     public Task<List<SensorMovement>> GetSensorMovmentsAsync(int Id);
     public Task AddSensorMovmentAsync(SensorMovement sensorMovement);
+    Task<bool> IsSensorExistAsync(string name);
 }

@@ -10,9 +10,9 @@ public class SensorConfiguration : IEntityTypeConfiguration<Sensor>
     {
         builder.HasKey(x => x.Id);
 
-        builder.HasOne(x => x.MeasureType)
+        builder.HasOne(x => x.MeasureUnit)
             .WithMany(x => x.Sensors)
-            .HasForeignKey(x => x.MeasureTypeId);
+            .HasForeignKey(x => x.MeasureUnitId);
 
         builder.ComplexProperty(x => x.Activity);
     }
